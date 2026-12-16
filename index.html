@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel para Ian</title>
+<meta name="claude:search" content="Página de práctica de Excel para un alumno de secundaria. Tiene tarjetas de repaso de funciones, un quiz de teoría y hojas tipo Excel donde se escriben fórmulas (SUMA, SI, O, Y, MAX, INDICE, COINCIDIR) que se corrigen solas, con puntos y confeti. Estilo oscuro con verde tipo planilla.">
+<style>
+  :root {
+    --bg: #0f1420; --panel: #171e2e; --panel2: #1f2840; --text: #eef2ff; --muted: #94a0bf;
+    --green: #22c55e; --green-d: #15803d; --red: #f43f5e; --yellow: #facc15; --blue: #60a5fa; --purple: #a78bfa;
+    --grid: #2b3654; --cell: #111827;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(circle at 20% 0%, #1b2540 0%, var(--bg) 55%); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 20px 16px 80px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  h1 { font-size: 30px; margin: 0; letter-spacing: -0.5px; }
+  h1 .x { background: var(--green-d); color: #fff; border-radius: 8px; padding: 0 9px; margin-right: 6px; }
+  .sub { color: var(--muted); margin: 4px 0 0; }
+  .score { background: var(--panel); border: 1px solid var(--grid); border-radius: 14px; padding: 10px 16px; text-align: right; min-width: 150px; }
+  .score b { font-size: 26px; color: var(--yellow); }
+  .bar { height: 8px; background: var(--grid); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--green), var(--yellow)); transition: width .5s; }
+
+  nav { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  nav button { flex: 1; min-width: 140px; background: var(--panel); color: var(--text); border: 1px solid var(--grid); border-radius: 12px;
+    padding: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  nav button.on { background: var(--green-d); border-color: var(--green); }
+  nav button small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; margin-top: 2px; }
+  nav button.on small { color: #d1fae5; }
+
+  .card { background: var(--panel); border: 1px solid var(--grid); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 6px; font-size: 20px; }
+  .muted { color: var(--muted); }
+  .pill { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 3px 10px; background: var(--panel2); color: var(--blue); margin-bottom: 8px; }
+
+  /* repaso */
+  .flip { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .fc { background: var(--panel2); border-radius: 14px; padding: 14px; cursor: pointer; border: 1px solid transparent; min-height: 118px; }
+  .fc:hover { border-color: var(--blue); }
+  .fc .n { font-family: ui-monospace, Consolas, monospace; font-size: 18px; color: var(--yellow); font-weight: 700; }
+  .fc .back { display: none; margin-top: 8px; font-size: 14px; }
+  .fc.open .back { display: block; }
+  .fc.open .tap { display: none; }
+  .tap { color: var(--muted); font-size: 13px; margin-top: 8px; }
+  code, .mono { font-family: ui-monospace, Consolas, monospace; background: #0b1020; padding: 1px 6px; border-radius: 6px; color: #c7d2fe; font-size: .92em; }
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }
+  .rule { background: #13213a; border-left: 4px solid var(--yellow); padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+
+  /* quiz */
+  .q { font-size: 18px; font-weight: 600; margin: 6px 0 14px; }
+  .opts { display: grid; gap: 8px; }
+  .opt { text-align: left; background: var(--panel2); color: var(--text); border: 2px solid var(--grid); border-radius: 12px; padding: 12px 14px; font-size: 15px; cursor: pointer; }
+  .opt:hover:not(:disabled) { border-color: var(--blue); }
+  .opt.ok { border-color: var(--green); background: #12301f; }
+  .opt.bad { border-color: var(--red); background: #3a1320; }
+  .opt:disabled { cursor: default; }
+  .fb { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 15px; display: none; }
+  .fb.show { display: block; }
+  .fb.ok { background: #12301f; border: 1px solid var(--green); }
+  .fb.bad { background: #3a1320; border: 1px solid var(--red); }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .btn { background: var(--green); color: #052e16; border: 0; border-radius: 12px; padding: 12px 18px; font-size: 15px; font-weight: 800; cursor: pointer; }
+  .btn.sec { background: var(--panel2); color: var(--text); border: 1px solid var(--grid); font-weight: 600; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .dots { display: flex; gap: 5px; flex-wrap: wrap; }
+  .dots span { width: 12px; height: 12px; border-radius: 50%; background: var(--grid); }
+  .dots span.ok { background: var(--green); } .dots span.bad { background: var(--red); } .dots span.cur { outline: 2px solid var(--yellow); }
+
+  /* hoja */
+  .task { font-size: 17px; font-weight: 600; margin: 4px 0 12px; }
+  .fx { display: flex; align-items: center; gap: 0; border: 2px solid var(--grid); border-radius: 12px; overflow: hidden; background: #0b1020; }
+  .fx .lbl { padding: 0 12px; color: var(--green); font-weight: 800; font-style: italic; font-family: Georgia, serif; font-size: 18px; border-right: 1px solid var(--grid); align-self: stretch; display: flex; align-items: center; }
+  .fx .cellname { padding: 0 12px; font-family: ui-monospace, Consolas, monospace; color: var(--yellow); border-right: 1px solid var(--grid); align-self: stretch; display: flex; align-items: center; font-weight: 700; }
+  .fx input { flex: 1; background: transparent; border: 0; color: var(--text); font-family: ui-monospace, Consolas, monospace; font-size: 16px; padding: 13px 12px; outline: none; min-width: 0; }
+  .fx:focus-within { border-color: var(--green); }
+  .sheetwrap { overflow-x: auto; margin-top: 14px; border-radius: 10px; border: 1px solid var(--grid); }
+  table.sheet { border-collapse: collapse; font-size: 13px; min-width: 100%; background: var(--cell); }
+  .sheet th { background: #1c2438; color: var(--muted); font-weight: 600; padding: 5px 8px; border: 1px solid var(--grid); position: sticky; top: 0; }
+  .sheet th.rn { width: 34px; }
+  .sheet td { border: 1px solid var(--grid); padding: 6px 8px; white-space: nowrap; color: #dbe3ff; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+  .sheet td.target { max-width: none; }
+  .sheet td.hd { font-weight: 700; color: #fff; background: #162036; }
+  .sheet td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .sheet td.target { outline: 3px solid var(--yellow); outline-offset: -3px; background: #2b2a12; color: var(--yellow); font-weight: 800; text-align: center; }
+  .sheet td.target.ok { outline-color: var(--green); background: #12301f; color: #bbf7d0; }
+  .sheet td.target.bad { outline-color: var(--red); background: #3a1320; color: #fecdd3; }
+  .sheet td.ref { background: #1a2a4a; box-shadow: inset 0 0 0 1px var(--blue); }
+  .hint { font-size: 14px; color: var(--muted); margin-top: 10px; }
+  .hint button { background: none; border: 0; color: var(--blue); cursor: pointer; padding: 0; font-size: 14px; text-decoration: underline; }
+  .sol { display: none; margin-top: 8px; }
+  .sol.show { display: block; }
+
+  .done { text-align: center; padding: 30px 18px; }
+  .done .big { font-size: 56px; font-weight: 900; color: var(--yellow); margin: 6px 0; }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .pop { animation: pop .35s; }
+  @keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.04)} 100%{transform:scale(1)} }
+  canvas#conf { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 30px; }
+  @media (max-width: 560px) { h1 { font-size: 24px; } .score { min-width: 0; width: 100%; text-align: left; } nav button { min-width: 45%; } }
+</style>
+</head>
+<body>
+<canvas id="conf"></canvas>
+<div class="wrap">
+  <header>
+    <div>
+      <h1><span class="x">X</span>Excel para Ian</h1>
+      <p class="sub">Practicá hasta que te salga sin pensar. Cada fórmula se corrige sola.</p>
+    </div>
+    <div class="score">
+      <div class="muted" style="font-size:13px">Puntos</div>
+      <b id="pts">0</b> <span class="muted">/ <span id="maxpts">0</span></span>
+      <div class="bar"><i id="pbar"></i></div>
+    </div>
+  </header>
+
+  <nav id="nav">
+    <button data-t="repaso" class="on">Repaso<small>Lo que hay que saber</small></button>
+    <button data-t="quiz">Quiz<small>Teoría rápida</small></button>
+    <button data-t="examen">El examen<small>Hacelo de nuevo</small></button>
+    <button data-t="desafio">Desafío<small>Uno nuevo</small></button>
+  </nav>
+
+  <section id="repaso"></section>
+  <section id="quiz" hidden></section>
+  <section id="examen" hidden></section>
+  <section id="desafio" hidden></section>
+
+  <footer>Hecho para Ian · 2do 5ta · Taller de Informática</footer>
+</div>
+
+<script>// Mini motor de fórmulas estilo Excel en español
+(function (root) {
+  function FErr(msg) { this.msg = msg; }
+
+  function colToNum(c) { let n = 0; for (const ch of c) n = n * 26 + (ch.charCodeAt(0) - 64); return n; }
+  function numToCol(n) { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+
+  function tokenize(src) {
+    const t = []; let i = 0;
+    while (i < src.length) {
+      const c = src[i];
+      if (c === ' ') { i++; continue; }
+      if (c === '"') {
+        let j = i + 1, s = '';
+        while (j < src.length && src[j] !== '"') s += src[j++];
+        if (j >= src.length) throw new FErr('Te falta cerrar unas comillas (").');
+        t.push({ type: 'str', v: s }); i = j + 1; continue;
+      }
+      if (c === '“' || c === '”') throw new FErr('Usá comillas rectas ("), no las curvas “ ”.');
+      let m = src.slice(i).match(/^\d+(,\d+)?/);
+      if (m) { t.push({ type: 'num', v: parseFloat(m[0].replace(',', '.')) }); i += m[0].length; continue; }
+      m = src.slice(i).match(/^\$?([A-Za-z]{1,2})\$?(\d+)(?![A-Za-z(.])/);
+      if (m) { t.push({ type: 'ref', col: m[1].toUpperCase(), row: +m[2] }); i += m[0].length; continue; }
+      m = src.slice(i).match(/^[A-Za-zÁÉÍÓÚáéíóúÑñ][A-Za-zÁÉÍÓÚáéíóúÑñ0-9.]*/);
+      if (m) {
+        const name = m[0].toUpperCase();
+        let k = i + m[0].length; while (src[k] === ' ') k++;
+        if (src[k] === '(') { t.push({ type: 'fn', v: name }); i = k; continue; }
+        if (name === 'VERDADERO' || name === 'FALSO') { t.push({ type: 'bool', v: name === 'VERDADERO' }); i += m[0].length; continue; }
+        throw new FErr('Excel no conoce "' + m[0] + '". Si es un texto, tiene que ir entre comillas: "' + m[0] + '".');
+      }
+      const two = src.substr(i, 2);
+      if (two === '<=' || two === '>=' || two === '<>') { t.push({ type: 'op', v: two }); i += 2; continue; }
+      if ('+-*/&=<>():;'.includes(c)) { t.push({ type: c === ';' ? 'sep' : (c === '(' || c === ')' || c === ':') ? c : 'op', v: c }); i++; continue; }
+      if (c === ',') throw new FErr('En Excel en español los argumentos se separan con punto y coma (;), no con coma.');
+      throw new FErr('Hay un símbolo raro: ' + c);
+    }
+    return t;
+  }
+
+  function evaluate(formula, sheet) {
+    let src = String(formula).trim();
+    if (!src.startsWith('=')) throw new FErr('Toda fórmula empieza con el signo =');
+    src = src.slice(1);
+    const toks = tokenize(src);
+    let p = 0;
+    const used = new Set();
+    const refs = new Set();
+    const peek = () => toks[p];
+    const next = () => toks[p++];
+    const expect = (type) => { const tk = next(); if (!tk || tk.type !== type) throw new FErr(type === ')' ? 'Te falta cerrar un paréntesis.' : 'Algo está mal escrito en la fórmula.'); return tk; };
+
+    const getCell = (col, row) => { const v = sheet[col + row]; return v === undefined ? null : v; };
+
+    function rangeVals(a, b) {
+      const out = [];
+      const c1 = colToNum(a.col), c2 = colToNum(b.col);
+      for (let r = Math.min(a.row, b.row); r <= Math.max(a.row, b.row); r++)
+        for (let c = Math.min(c1, c2); c <= Math.max(c1, c2); c++) { refs.add(numToCol(c) + r); out.push(getCell(numToCol(c), r)); }
+      return out;
+    }
+
+    function parseExpr() { return parseCmp(); }
+    function parseCmp() {
+      let l = parseConcat();
+      const tk = peek();
+      if (tk && tk.type === 'op' && ['=', '<>', '<', '>', '<=', '>='].includes(tk.v)) {
+        next(); const r = parseConcat(); l = compare(l, tk.v, r);
+      }
+      return l;
+    }
+    function parseConcat() {
+      let l = parseAdd();
+      while (peek() && peek().type === 'op' && peek().v === '&') { next(); used.add('&'); const r = parseAdd(); l = toStr(l) + toStr(r); }
+      return l;
+    }
+    function parseAdd() {
+      let l = parseMul();
+      while (peek() && peek().type === 'op' && (peek().v === '+' || peek().v === '-')) { const o = next().v; used.add(o); const r = parseMul(); l = o === '+' ? num(l) + num(r) : num(l) - num(r); }
+      return l;
+    }
+    function parseMul() {
+      let l = parseUnary();
+      while (peek() && peek().type === 'op' && (peek().v === '*' || peek().v === '/')) { const o = next().v; used.add(o); const r = parseUnary(); if (o === '/' && num(r) === 0) throw new FErr('División por cero (#¡DIV/0!).'); l = o === '*' ? num(l) * num(r) : num(l) / num(r); }
+      return l;
+    }
+    function parseUnary() {
+      if (peek() && peek().type === 'op' && peek().v === '-') { next(); return -num(parseUnary()); }
+      return parsePrimary();
+    }
+    function parsePrimary(allowRange) {
+      const tk = next();
+      if (!tk) throw new FErr('La fórmula está incompleta.');
+      if (tk.type === 'num' || tk.type === 'str' || tk.type === 'bool') return tk.v;
+      if (tk.type === 'ref') {
+        if (peek() && peek().type === ':') {
+          next(); const b = expect('ref');
+          const vals = rangeVals(tk, b);
+          if (!allowRange) throw new FErr('Un rango como ' + tk.col + tk.row + ':' + b.col + b.row + ' tiene que ir dentro de una función, por ejemplo SUMA(...).');
+          return { range: vals };
+        }
+        refs.add(tk.col + tk.row);
+        const v = getCell(tk.col, tk.row);
+        return v === null ? 0 : v;
+      }
+      if (tk.type === '(') { const v = parseExpr(); expect(')'); return v; }
+      if (tk.type === 'fn') return callFn(tk.v);
+      if (tk.type === ')') throw new FErr('Sobra un paréntesis de cierre.');
+      if (tk.type === 'sep') throw new FErr('Hay un punto y coma (;) de más o fuera de lugar.');
+      throw new FErr('Algo está mal escrito en la fórmula.');
+    }
+    function parseArg() {
+      // argumento: puede ser rango
+      const save = p;
+      const tk = peek();
+      if (tk && tk.type === 'ref' && toks[p + 1] && toks[p + 1].type === ':') {
+        const v = parsePrimary(true);
+        return v;
+      }
+      p = save;
+      return parseExpr();
+    }
+    function callFn(name) {
+      used.add(name);
+      expect('(');
+      const args = [];
+      if (peek() && peek().type === ')') { next(); }
+      else {
+        while (true) {
+          args.push(parseArg());
+          const tk = next();
+          if (!tk) throw new FErr('Te falta cerrar un paréntesis.');
+          if (tk.type === ')') break;
+          if (tk.type !== 'sep') throw new FErr('Entre los argumentos va punto y coma (;).');
+        }
+      }
+      return runFn(name, args);
+    }
+    function flat(args) { const o = []; for (const a of args) { if (a && a.range) o.push(...a.range); else o.push(a); } return o; }
+    function nums(args) { return flat(args).filter(v => typeof v === 'number'); }
+    function runFn(name, args) {
+      switch (name) {
+        case 'SUMA': return nums(args).reduce((a, b) => a + b, 0);
+        case 'PROMEDIO': { const n = nums(args); if (!n.length) throw new FErr('PROMEDIO de nada (#¡DIV/0!).'); return n.reduce((a, b) => a + b, 0) / n.length; }
+        case 'MAX': { const n = nums(args); return n.length ? Math.max(...n) : 0; }
+        case 'MIN': { const n = nums(args); return n.length ? Math.min(...n) : 0; }
+        case 'SI': {
+          if (args.length < 2) throw new FErr('SI necesita al menos 2 partes: SI(prueba;valor_si_verdadero;valor_si_falso).');
+          if (args.length > 3) throw new FErr('SI tiene como máximo 3 partes. ¿Te faltó abrir otro SI( para anidar?');
+          return truthy(args[0]) ? args[1] : (args.length === 3 ? args[2] : false);
+        }
+        case 'O': return flat(args).some(truthy);
+        case 'Y': return flat(args).every(truthy);
+        case 'INDICE': {
+          const r = args[0] && args[0].range; if (!r) throw new FErr('INDICE necesita un rango como primer argumento.');
+          const n = num(args[1]); if (n < 1 || n > r.length) throw new FErr('INDICE se fue fuera del rango (#¡REF!).');
+          return r[n - 1];
+        }
+        case 'COINCIDIR': {
+          const r = args[1] && args[1].range; if (!r) throw new FErr('COINCIDIR necesita un rango como segundo argumento.');
+          if (args.length < 3) throw new FErr('A COINCIDIR poné un 0 al final para buscar el valor exacto: COINCIDIR(valor;rango;0).');
+          const idx = r.findIndex(v => same(v, args[0]));
+          if (idx < 0) throw new FErr('COINCIDIR no encontró el valor (#N/A).');
+          return idx + 1;
+        }
+        case 'CONTAR.SI': {
+          const r = args[0] && args[0].range; if (!r) throw new FErr('CONTAR.SI necesita un rango como primer argumento.');
+          const crit = args[1];
+          let test;
+          const m = typeof crit === 'string' && crit.match(/^(<=|>=|<>|<|>|=)(.*)$/);
+          if (m) { const val = isNaN(parseFloat(m[2].replace(',', '.'))) ? m[2] : parseFloat(m[2].replace(',', '.')); test = v => compare(v, m[1], val); }
+          else test = v => same(v, crit);
+          return r.filter(test).length;
+        }
+        case 'CONTAR': return nums(args).length;
+        case 'CONCATENAR': return flat(args).map(toStr).join('');
+        case 'TEXTO': return toStr(args[0]);
+        default: throw new FErr('La función ' + name + ' no existe (o no la usamos acá).');
+      }
+    }
+    function truthy(v) { if (typeof v === 'boolean') return v; if (typeof v === 'number') return v !== 0; throw new FErr('La prueba del SI tiene que ser una comparación, por ejemplo G2>190.'); }
+    function num(v) { if (v && v.range) throw new FErr('Un rango tiene que ir dentro de una función como SUMA.'); if (typeof v === 'number') return v; if (typeof v === 'boolean') return v ? 1 : 0; if (v === null || v === '') return 0; throw new FErr('Estás haciendo cuentas con un texto (#¡VALOR!).'); }
+    function toStr(v) { if (v && v.range) throw new FErr('Un rango no se puede unir con &.'); if (typeof v === 'number') return fmt(v); if (typeof v === 'boolean') return v ? 'VERDADERO' : 'FALSO'; return v == null ? '' : String(v); }
+    function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    function same(a, b) { if (typeof a === 'string' && typeof b === 'string') return norm(a) === norm(b); return a === b; }
+    function compare(a, op, b) {
+      if (a && a.range || b && b.range) throw new FErr('No se puede comparar un rango entero. ¿Te faltó una función como SUMA?');
+      let x = a, y = b;
+      if (typeof x === 'string' && typeof y === 'string') { x = norm(x); y = norm(y); }
+      switch (op) { case '=': return x === y; case '<>': return x !== y; case '<': return x < y; case '>': return x > y; case '<=': return x <= y; case '>=': return x >= y; }
+    }
+
+    const result = parseExpr();
+    if (p < toks.length) {
+      const tk = toks[p];
+      if (tk.type === ')') throw new FErr('Sobra un paréntesis de cierre.');
+      if (tk.type === 'sep') throw new FErr('Hay un punto y coma (;) fuera de una función.');
+      throw new FErr('Sobra algo al final de la fórmula.');
+    }
+    if (result && result.range) throw new FErr('Un rango solo no es un resultado: metelo dentro de una función como SUMA.');
+    return { value: result, used, refs };
+  }
+
+  function fmt(v) {
+    if (typeof v !== 'number') return v;
+    if (Number.isInteger(v)) return String(v);
+    return v.toFixed(2).replace('.', ',');
+  }
+
+  root.XL = { evaluate, fmt, FErr };
+  if (typeof module !== 'undefined') module.exports = root.XL;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+(function () {
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ---------- estado ---------- */
+  let state = { done: {} };
+  try { const s = JSON.parse(localStorage.getItem('excel-ian') || 'null'); if (s && s.done) state = s; } catch (e) {}
+  const save = () => { try { localStorage.setItem('excel-ian', JSON.stringify(state)); } catch (e) {} };
+
+  /* ---------- datos ---------- */
+  const REPASO = [
+    { n: '=', d: 'Toda fórmula empieza con <code>=</code>. Sin el igual, Excel lo toma como texto.', e: '=B2+C2' },
+    { n: 'SUMA', d: 'Suma todas las celdas de un rango.', e: '=SUMA(B2:F2)' },
+    { n: 'PROMEDIO', d: 'Saca el promedio de un rango.', e: '=PROMEDIO(B2:F2)' },
+    { n: 'MAX / MIN', d: 'El valor más alto / más bajo.', e: '=MAX(G2:G6)' },
+    { n: 'SI', d: 'Si la prueba se cumple muestra una cosa, si no, otra. Para 3 resultados se mete un SI adentro de otro.', e: '=SI(G2>190;"Logrado";"No logrado")' },
+    { n: 'O / Y', d: '<b>O</b>: alcanza con que se cumpla una condición. <b>Y</b>: se tienen que cumplir todas.', e: '=O(G2>190;H2>36)' },
+    { n: 'INDICE + COINCIDIR', d: 'COINCIDIR busca en qué posición está un valor. INDICE trae lo que hay en esa posición de otra columna.', e: '=INDICE(A2:A6;COINCIDIR(A11;G2:G6;0))' },
+    { n: '&', d: 'Une textos con resultados. Ojo con los espacios dentro de las comillas.', e: '="Total: "&G2' },
+    { n: '$', d: 'Fija una celda para que no se mueva al arrastrar. Se pone con F4. <code>$A$1</code> fija todo, <code>$A1</code> la columna, <code>A$1</code> la fila.', e: '=B3*$D$1' },
+  ];
+
+  const QUIZ = [
+    { q: '¿Cuál es la diferencia entre una fórmula y una función?', o: ['Son lo mismo', 'Una fórmula es cualquier cálculo con =; una función es una que ya trae Excel con nombre, como SUMA', 'Una función siempre lleva $', 'Las fórmulas solo suman'], a: 1, x: 'Fórmula = cualquier cálculo que empieza con <code>=</code>. Función = fórmula ya armada con nombre y paréntesis, como <code>SUMA(A1:A5)</code>.' },
+    { q: '¿Para qué sirve el punto y coma (;) en Excel en español?', o: ['Para separar decimales', 'Para terminar la fórmula', 'Para separar los argumentos de una función', 'Para fijar una celda'], a: 2, x: 'En <code>=SI(A1>5;"Sí";"No")</code> el <code>;</code> separa las 3 partes del SI.' },
+    { q: 'En Excel configurado para Argentina, ¿cómo se escribe veinticinco con cincuenta?', o: ['25.50', '25,50', '25;50', '25:50'], a: 1, x: 'La <b>coma</b> es para decimales (25,50) y el <b>punto</b> para miles (1.500). En inglés es al revés.' },
+    { q: '¿Qué hace <code>$A1</code>?', o: ['Fija la fila 1', 'Fija la columna A', 'Fija toda la celda', 'Convierte a pesos'], a: 1, x: 'El <code>$</code> fija lo que tiene justo a la derecha: <code>$A1</code> fija la columna A; <code>A$1</code> fija la fila 1.' },
+    { q: 'La consigna dice "promedio mayor a 36". ¿Qué escribís?', o: ['PROMEDIO(B2:F2)>=36', 'PROMEDIO(B2:F2)>36', 'PROMEDIO(B2:F2)=36', 'PROMEDIO(B2:F2)<36'], a: 1, x: '"Mayor a" es <code>&gt;</code>. El 36 justo <b>no</b> entra. "Mayor o igual" sería <code>&gt;=</code>.' },
+    { q: 'La consigna dice "Logrado cuando la suma sea mayor a 190 <b>o</b> el promedio mayor a 36". ¿Qué función juntás con el SI?', o: ['Y', 'O', 'SUMA', 'MAX'], a: 1, x: 'Con <b>O</b> alcanza con que se cumpla una de las dos. Con <b>Y</b> tendrían que cumplirse las dos.' },
+    { q: '¿Qué tecla pone los signos $ en una referencia?', o: ['F2', 'F4', 'Ctrl + $', 'F9'], a: 1, x: 'Parado sobre la referencia, <b>F4</b> va rotando: <code>$A$1</code> → <code>A$1</code> → <code>$A1</code> → <code>A1</code>.' },
+    { q: '¿Qué está mal en <code>=SI(G2>190;Logrado;"No logrado")</code>?', o: ['Nada', 'Falta el $', 'Logrado va entre comillas porque es texto', 'Va coma en vez de ;'], a: 2, x: 'Todo texto va entre comillas: <code>"Logrado"</code>. Si no, Excel lo busca como un nombre y tira error.' },
+    { q: '¿Qué devuelve <code>=MAX(G2:G6)</code>?', o: ['La posición del más grande', 'El valor más grande', 'El nombre del producto', 'La suma'], a: 1, x: 'MAX devuelve el <b>valor</b>. Para saber de qué producto es, se usa INDICE + COINCIDIR.' },
+    { q: '¿Cuántos SI necesitás para tres resultados (Insuficiente / Suficiente / Excelente)?', o: ['1', '2, uno adentro del otro', '3', 'Ninguno, se usa O'], a: 1, x: 'El primer SI separa un caso; en su parte "si es falso" va otro SI que decide entre los otros dos.' },
+  ];
+
+  const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo'];
+  const PROD = [[25, 30, 15, 80, 20], [30, 35, 20, 70, 25], [35, 40, 25, 60, 30], [40, 45, 30, 50, 35], [45, 50, 35, 40, 40]];
+  function examSheet() {
+    const s = {}, cols = ['B', 'C', 'D', 'E', 'F'];
+    s.G1 = 'Total'; s.H1 = 'Columna A';
+    cols.forEach((c, i) => s[c + '1'] = MONTHS[i]);
+    PROD.forEach((r, i) => {
+      const row = i + 2, tot = r.reduce((a, b) => a + b, 0);
+      s['A' + row] = 'Producto ' + (i + 1);
+      cols.forEach((c, j) => s[c + row] = r[j]);
+      s['G' + row] = tot; s['H' + row] = (tot > 190 || tot / 5 > 36) ? 'Logrado' : 'No logrado';
+    });
+    s.A7 = 'Total Mensual'; s.A8 = 'Fila B';
+    cols.forEach((c, j) => { const t = PROD.reduce((a, r) => a + r[j], 0); s[c + '7'] = t; s[c + '8'] = t < 160 ? 'Insuficiente' : t <= 250 ? 'Suficiente' : 'Excelente'; });
+    s.A10 = 'Máx.'; s.B10 = 'Producto'; s.C10 = 'Mensaje';
+    s.A11 = 210; s.B11 = 'Producto 5'; s.C11 = 'El producto más vendido es el Producto 5, con un total de 210';
+    return { cells: s, cols: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], rows: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], headRows: [1, 10], headCols: ['A'] };
+  }
+  const EXAM = [
+    { cell: 'G2', task: 'Calculá el <b>Total</b> del Producto 1 (la suma de todos los meses).', expect: 170, need: ['SUMA'], hint: 'Usá SUMA con el rango de Enero a Mayo de la fila 2.', sol: '=SUMA(B2:F2)' },
+    { cell: 'C7', task: 'Fila <b>Total Mensual</b>: calculá el total de <b>Febrero</b> (todos los productos).', expect: 200, need: ['SUMA'], hint: 'Ahora el rango va hacia abajo: la columna de Febrero, de la fila 2 a la 6.', sol: '=SUMA(C2:C6)' },
+    { cell: 'H3', task: '<b>Columna A</b> del Producto 2: "Logrado" si la suma es mayor a 190 <b>o</b> el promedio es mayor a 36; si no, "No logrado".', expect: 'No logrado', need: ['SI', 'O'], hint: 'SI( O( condición1 ; condición2 ) ; "Logrado" ; "No logrado" ). Ojo: el promedio da 36 justo.', sol: '=SI(O(G3>190;PROMEDIO(B3:F3)>36);"Logrado";"No logrado")' },
+    { cell: 'E8', task: '<b>Fila B</b> de Abril: "Insuficiente" si es menor a 160, "Suficiente" entre 160 y 250, "Excelente" si es mayor a 250.', expect: 'Excelente', need: ['SI'], nest: 2, hint: 'Necesitás un SI adentro de otro. El total de Abril está en E7.', sol: '=SI(E7<160;"Insuficiente";SI(E7<=250;"Suficiente";"Excelente"))' },
+    { cell: 'A11', task: '<b>Máx.</b>: el valor más alto de la columna Total.', expect: 210, need: ['MAX'], hint: 'MAX con el rango de los totales, G2 a G6.', sol: '=MAX(G2:G6)' },
+    { cell: 'B11', task: '<b>Producto</b>: el nombre del producto que tiene el máximo.', expect: 'Producto 5', need: ['INDICE', 'COINCIDIR'], hint: 'COINCIDIR(A11;G2:G6;0) te da la posición. INDICE(A2:A6; esa posición) te da el nombre.', sol: '=INDICE(A2:A6;COINCIDIR(A11;G2:G6;0))' },
+    { cell: 'C11', task: '<b>Mensaje</b>: "El producto más vendido es el " + el producto + ", con un total de " + el valor.', expect: 'El producto más vendido es el Producto 5, con un total de 210', need: ['&'], refs: ['B11', 'A11'], hint: 'Uní los textos con &. Usá B11 y A11, no escribas "Producto 5" a mano.', sol: '="El producto más vendido es el "&B11&", con un total de "&A11' },
+  ];
+
+  function chalSheet() {
+    const s = { A1: 'Alumno', B1: 'Trim. 1', C1: 'Trim. 2', D1: 'Trim. 3', E1: 'Promedio', F1: 'Condición', G1: 'Destacado' };
+    const data = [['Ana', 7, 8, 6], ['Bruno', 4, 5, 3], ['Carla', 9, 8, 10], ['Diego', 6, 5, 7], ['Eva', 3, 6, 4]];
+    data.forEach((d, i) => {
+      const r = i + 2, avg = (d[1] + d[2] + d[3]) / 3;
+      s['A' + r] = d[0]; s['B' + r] = d[1]; s['C' + r] = d[2]; s['D' + r] = d[3];
+      s['E' + r] = Math.round(avg * 100) / 100; s['F' + r] = avg >= 6 ? 'Aprobado' : 'Desaprobado';
+      s['G' + r] = (d[1] >= 8 && d[2] >= 8 && d[3] >= 8) ? 'Sí' : 'No';
+    });
+    s.A8 = 'Mejor prom.'; s.B8 = 'Alumno'; s.C8 = 'Aprobados'; s.D8 = 'Mensaje';
+    s.A9 = 9; s.B9 = 'Carla'; s.C9 = 3; s.D9 = 'El mejor alumno es Carla con 9';
+    return { cells: s, cols: ['A', 'B', 'C', 'D', 'E', 'F', 'G'], rows: [1, 2, 3, 4, 5, 6, 7, 8, 9], headRows: [1, 8], headCols: ['A'] };
+  }
+  const CHAL = [
+    { cell: 'E2', task: 'Calculá el <b>promedio</b> de Ana.', expect: 7, need: ['PROMEDIO'], hint: 'PROMEDIO de B2 a D2.', sol: '=PROMEDIO(B2:D2)' },
+    { cell: 'F5', task: '<b>Condición</b> de Diego: "Aprobado" si el promedio es 6 <b>o más</b>, si no "Desaprobado".', expect: 'Aprobado', need: ['SI'], hint: '"6 o más" es >=6. El promedio de Diego está en E5.', sol: '=SI(E5>=6;"Aprobado";"Desaprobado")' },
+    { cell: 'G4', task: '<b>Destacado</b> de Carla: "Sí" si <b>todas</b> sus notas son 8 o más, si no "No".', expect: 'Sí', need: ['SI', 'Y'], hint: 'Todas tienen que cumplirse → Y( B4>=8 ; C4>=8 ; D4>=8 ).', sol: '=SI(Y(B4>=8;C4>=8;D4>=8);"Sí";"No")' },
+    { cell: 'A9', task: 'El <b>mejor promedio</b> del curso.', expect: 9, need: ['MAX'], hint: 'MAX de la columna Promedio, E2 a E6.', sol: '=MAX(E2:E6)' },
+    { cell: 'B9', task: '¿Qué <b>alumno</b> tiene ese promedio?', expect: 'Carla', need: ['INDICE', 'COINCIDIR'], hint: 'Igual que en el examen: INDICE(A2:A6; COINCIDIR(A9; E2:E6; 0)).', sol: '=INDICE(A2:A6;COINCIDIR(A9;E2:E6;0))' },
+    { cell: 'C9', task: 'Bonus: ¿cuántos alumnos están <b>aprobados</b>? (función nueva: CONTAR.SI)', expect: 3, need: ['CONTAR.SI'], hint: 'CONTAR.SI(rango ; "lo que buscás") → CONTAR.SI(F2:F6;"Aprobado").', sol: '=CONTAR.SI(F2:F6;"Aprobado")' },
+    { cell: 'D9', task: '<b>Mensaje</b>: "El mejor alumno es " + el alumno + " con " + el promedio.', expect: 'El mejor alumno es Carla con 9', need: ['&'], refs: ['B9', 'A9'], hint: 'Uní con &: "El mejor alumno es "&B9&" con "&A9', sol: '="El mejor alumno es "&B9&" con "&A9' },
+  ];
+
+  /* ---------- puntos ---------- */
+  const POINTS = { quiz: 10, examen: 20, desafio: 20 };
+  const maxPts = QUIZ.length * POINTS.quiz + EXAM.length * POINTS.examen + CHAL.length * POINTS.desafio;
+  $('#maxpts').textContent = maxPts;
+  function refreshPts() {
+    let p = 0;
+    for (const k in state.done) if (state.done[k]) p += POINTS[k.split(':')[0]] || 0;
+    $('#pts').textContent = p;
+    $('#pbar').style.width = Math.round(p / maxPts * 100) + '%';
+    if (p === maxPts && !state.celebrated) { state.celebrated = true; save(); confetti(240); }
+  }
+
+  /* ---------- navegación ---------- */
+  $('#nav').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x === b));
+    ['repaso', 'quiz', 'examen', 'desafio'].forEach(id => $('#' + id).hidden = id !== b.dataset.t);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* ---------- repaso ---------- */
+  $('#repaso').innerHTML = `
+    <div class="card">
+      <span class="pill">Paso 1</span>
+      <h2>Las funciones del examen</h2>
+      <p class="muted" style="margin-top:0">Tocá cada tarjeta para ver qué hace. Cuando te las sepas, pasá al Quiz.</p>
+      <div class="flip">${REPASO.map(r => `<div class="fc"><div class="n">${esc(r.n)}</div><div class="tap">Tocá para ver</div><div class="back">${r.d}<div style="margin-top:8px"><code>${esc(r.e)}</code></div></div></div>`).join('')}</div>
+      <div class="rules">
+        <div class="rule">Los argumentos se separan con <b>;</b></div>
+        <div class="rule">Los textos van <b>"entre comillas"</b></div>
+        <div class="rule">"Mayor a" es <b>&gt;</b> · "o más" es <b>&gt;=</b></div>
+        <div class="rule">Siempre con <b>funciones</b>, nunca escribir el resultado a mano</div>
+      </div>
+    </div>`;
+  $('#repaso').addEventListener('click', e => { const c = e.target.closest('.fc'); if (c) c.classList.toggle('open'); });
+
+  /* ---------- quiz ---------- */
+  let qi = 0;
+  function renderQuiz() {
+    const el = $('#quiz');
+    if (qi >= QUIZ.length) {
+      const ok = QUIZ.filter((_, i) => state.done['quiz:' + i]).length;
+      el.innerHTML = `<div class="card done"><div>Terminaste el quiz</div><div class="big">${ok}/${QUIZ.length}</div>
+        <p class="muted">${ok === QUIZ.length ? '¡Perfecto! Ahora probá con el examen.' : 'Repetilo hasta sacar todas bien.'}</p>
+        <div class="row" style="justify-content:center"><button class="btn sec" id="qagain">Repetir quiz</button><button class="btn" id="qnext">Ir al examen</button></div></div>`;
+      $('#qagain').onclick = () => { qi = 0; renderQuiz(); };
+      $('#qnext').onclick = () => document.querySelector('#nav [data-t=examen]').click();
+      if (ok === QUIZ.length) confetti(120);
+      return;
+    }
+    const Q = QUIZ[qi];
+    el.innerHTML = `<div class="card">
+      <div class="row" style="margin-top:0"><span class="pill">Pregunta ${qi + 1} de ${QUIZ.length}</span>
+      <div class="dots">${QUIZ.map((_, i) => `<span class="${i === qi ? 'cur ' : ''}${state.done['quiz:' + i] === true ? 'ok' : state.done['quiz:' + i] === false ? 'bad' : ''}"></span>`).join('')}</div></div>
+      <div class="q">${Q.q}</div>
+      <div class="opts">${Q.o.map((o, i) => `<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>
+      <div class="fb" id="qfb"></div>
+      <div class="row"><span></span><button class="btn" id="qn" disabled>Siguiente</button></div></div>`;
+    el.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const i = +b.dataset.i, ok = i === Q.a;
+      el.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.i === Q.a) x.classList.add('ok'); });
+      if (!ok) { b.classList.add('bad'); b.classList.add('shake'); }
+      if (state.done['quiz:' + qi] !== true) state.done['quiz:' + qi] = ok;
+      save(); refreshPts();
+      const fb = $('#qfb'); fb.className = 'fb show ' + (ok ? 'ok' : 'bad');
+      fb.innerHTML = (ok ? '<b>¡Bien!</b> ' : '<b>Casi.</b> ') + Q.x;
+      if (ok) confetti(25);
+      $('#qn').disabled = false;
+    });
+    $('#qn').onclick = () => { qi++; renderQuiz(); };
+  }
+  renderQuiz();
+
+  /* ---------- hojas ---------- */
+  function makeSheetGame(rootId, key, buildSheet, tasks, title, intro) {
+    let ti = tasks.findIndex((_, i) => !state.done[key + ':' + i]); if (ti < 0) ti = 0;
+    const root = $('#' + rootId);
+    function render() {
+      if (ti >= tasks.length) {
+        const ok = tasks.filter((_, i) => state.done[key + ':' + i]).length;
+        root.innerHTML = `<div class="card done"><div>${title}</div><div class="big">${ok}/${tasks.length}</div>
+          <p class="muted">${ok === tasks.length ? '¡Te salió todo! Esto ya lo tenés.' : 'Te quedaron algunas, volvé a intentarlas.'}</p>
+          <div class="row" style="justify-content:center"><button class="btn sec" id="${key}again">Empezar de nuevo</button>${key === 'examen' ? '<button class="btn" id="exnext">Ir al desafío</button>' : ''}</div></div>`;
+        $('#' + key + 'again').onclick = () => { ti = 0; render(); };
+        if (key === 'examen') $('#exnext').onclick = () => document.querySelector('#nav [data-t=desafio]').click();
+        if (ok === tasks.length) confetti(160);
+        return;
+      }
+      const T = tasks[ti];
+      const sh = buildSheet();
+      const cells = Object.assign({}, sh.cells);
+      cells[T.cell] = undefined;
+      root.innerHTML = `<div class="card">
+        <div class="row" style="margin-top:0"><span class="pill">${title} · ${ti + 1} de ${tasks.length}</span>
+          <div class="dots">${tasks.map((_, i) => `<span class="${i === ti ? 'cur ' : ''}${state.done[key + ':' + i] ? 'ok' : ''}"></span>`).join('')}</div></div>
+        ${ti === 0 && intro ? `<p class="muted" style="margin:0 0 8px">${intro}</p>` : ''}
+        <div class="task">${T.task}</div>
+        <div class="fx"><span class="cellname">${T.cell}</span><span class="lbl">fx</span><input id="${key}in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribí la fórmula, empezando con ="></div>
+        <div class="row"><div class="hint">¿Trabado? <button id="${key}h">Ver pista</button> · <button id="${key}s">Ver solución</button></div>
+          <div style="display:flex;gap:8px"><button class="btn sec" id="${key}skip">Saltear</button><button class="btn" id="${key}go">Comprobar</button></div></div>
+        <div class="fb" id="${key}fb"></div>
+        <div class="sol" id="${key}hint"><div class="rule">${T.hint}</div></div>
+        <div class="sol" id="${key}sol"><div class="rule">Solución: <code>${esc(T.sol)}</code></div></div>
+        <div class="sheetwrap"><table class="sheet" id="${key}tb"></table></div>
+      </div>`;
+      const tb = $('#' + key + 'tb');
+      function drawTable(resultTxt, status, refs) {
+        let h = '<tr><th class="rn"></th>' + sh.cols.map(c => `<th>${c}</th>`).join('') + '</tr>';
+        for (const r of sh.rows) {
+          h += `<tr><th class="rn">${r}</th>`;
+          for (const c of sh.cols) {
+            const id = c + r;
+            if (id === T.cell) { h += `<td class="target ${status || ''}">${resultTxt == null ? '?' : esc(resultTxt)}</td>`; continue; }
+            const v = cells[id];
+            const cls = [];
+            if (sh.headRows.includes(r) || (sh.headCols.includes(c) && v != null && typeof v === 'string')) cls.push('hd');
+            if (typeof v === 'number') cls.push('num');
+            if (refs && refs.has(id)) cls.push('ref');
+            h += `<td class="${cls.join(' ')}">${v == null ? '' : esc(XL.fmt(v))}</td>`;
+          }
+          h += '</tr>';
+        }
+        tb.innerHTML = h;
+      }
+      drawTable(null);
+      const inp = $('#' + key + 'in');
+      if (window.innerWidth > 700) inp.focus();
+      const fb = $('#' + key + 'fb');
+      const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+      function check() {
+        const f = inp.value.trim();
+        if (!f) { inp.parentElement.classList.add('shake'); setTimeout(() => inp.parentElement.classList.remove('shake'), 400); return; }
+        let res;
+        try { res = XL.evaluate(f, cells); }
+        catch (e) {
+          drawTable('#ERROR', 'bad');
+          fb.className = 'fb show bad'; fb.innerHTML = '<b>Excel tiraría error.</b> ' + esc(e.msg || 'Revisá la fórmula.');
+          return;
+        }
+        const v = res.value;
+        const shown = typeof v === 'boolean' ? (v ? 'VERDADERO' : 'FALSO') : XL.fmt(v);
+        const valueOk = typeof T.expect === 'number' ? (typeof v === 'number' && Math.abs(v - T.expect) < 0.01) : (typeof v === 'string' && norm(v) === norm(T.expect));
+        const missing = T.need.filter(n => !res.used.has(n));
+        const siCount = (f.toUpperCase().match(/SI\s*\(/g) || []).length;
+        const missingRefs = (T.refs || []).filter(r => !res.refs.has(r));
+        let msg = null;
+        if (valueOk && missing.length) msg = 'El resultado da bien, pero la consigna pide usar ' + missing.map(m => m === '&' ? 'el &' : m).join(' y ') + '. En el examen no vale escribir el resultado a mano.';
+        else if (valueOk && T.nest && siCount < T.nest) msg = 'Da bien para este mes, pero para tener 3 resultados posibles necesitás un SI adentro de otro.';
+        else if (valueOk && missingRefs.length) msg = 'Da bien, pero tenés que usar las celdas ' + missingRefs.join(' y ') + ' en vez de escribir los valores a mano.';
+        if (valueOk && !msg) {
+          drawTable(shown, 'ok', res.refs);
+          const first = !state.done[key + ':' + ti];
+          state.done[key + ':' + ti] = true; save(); refreshPts();
+          fb.className = 'fb show ok'; fb.innerHTML = '<b>¡Excelente!</b> ' + (first ? '+' + POINTS[key] + ' puntos. ' : '') + 'Da <b>' + esc(shown) + '</b>.';
+          $('#' + key + 'go').textContent = ti === tasks.length - 1 ? 'Terminar' : 'Siguiente';
+          $('#' + key + 'go').onclick = () => { ti++; render(); };
+          confetti(40);
+          return;
+        }
+        drawTable(shown, 'bad', res.refs);
+        fb.className = 'fb show bad';
+        if (msg) fb.innerHTML = '<b>Casi.</b> ' + msg;
+        else {
+          let extra = '';
+          if (typeof T.expect === 'string' && typeof v === 'string' && norm(v).replace(/ /g, '') === norm(T.expect).replace(/ /g, '')) extra = ' Fijate los espacios dentro de las comillas.';
+          else if (T.expect === 'No logrado' && v === 'Logrado') extra = ' Pista: el promedio da 36 justo, y "mayor a 36" no incluye el 36.';
+          fb.innerHTML = '<b>No da.</b> Tu fórmula devuelve <b>' + esc(shown) + '</b> y tendría que dar <b>' + esc(XL.fmt(T.expect)) + '</b>. Las celdas en azul son las que usaste.' + extra;
+        }
+      }
+      $('#' + key + 'go').onclick = check;
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#' + key + 'go').click(); } });
+      $('#' + key + 'h').onclick = () => $('#' + key + 'hint').classList.toggle('show');
+      $('#' + key + 's').onclick = () => $('#' + key + 'sol').classList.toggle('show');
+      $('#' + key + 'skip').onclick = () => { ti++; render(); };
+    }
+    render();
+  }
+  makeSheetGame('examen', 'examen', examSheet, EXAM, 'El examen', 'Es la misma hoja del examen. La celda amarilla es la que tenés que completar con una fórmula.');
+  makeSheetGame('desafio', 'desafio', chalSheet, CHAL, 'Desafío', 'Una hoja nueva con notas de alumnos. Mismas funciones, otros datos.');
+
+  refreshPts();
+
+  /* ---------- confetti ---------- */
+  const cv = $('#conf'), cx = cv.getContext('2d'); let parts = [], anim = null;
+  function resize() { cv.width = innerWidth; cv.height = innerHeight; } resize(); addEventListener('resize', resize);
+  function confetti(n) {
+    const colors = ['#22c55e', '#facc15', '#60a5fa', '#f43f5e', '#a78bfa'];
+    for (let i = 0; i < n; i++) parts.push({ x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * .35, vx: (Math.random() - .5) * 12, vy: -Math.random() * 12 - 4, s: Math.random() * 6 + 4, c: colors[i % 5], r: Math.random() * 6, vr: (Math.random() - .5) * .3, life: 120 });
+    if (!anim) tick();
+  }
+  function tick() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .35; p.vx *= .99; p.r += p.vr; p.life--; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.globalAlpha = Math.max(0, p.life / 120); cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); });
+    parts = parts.filter(p => p.life > 0 && p.y < cv.height + 20);
+    anim = parts.length ? requestAnimationFrame(tick) : (cx.clearRect(0, 0, cv.width, cv.height), null);
+  }
+})();
+</script>
+</body>
+</html>
